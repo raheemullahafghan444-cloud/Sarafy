@@ -1,636 +1,133 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>صرافی تیمورشاهی</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Tahoma, sans-serif; }
-        :root { 
-            --primary: #0F766E; --danger: #DC2626; --gray: #6B7280; --light: #F3F4F6; 
-            --white: #FFFFFF; --accent: #F59E0B; --income: #10B981; --expense: #EF4444;
-        }
-        body { background: #EEF2F5; min-height: 100vh; }
-
-        /* صفحه ورود */
-        .login-container {
-            max-width: 420px;
-            margin: 80px auto;
-            background: var(--white);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        }
-        .login-container h2 {
-            text-align: center;
-            color: var(--primary);
-            margin-bottom: 10px;
-            font-size: 26px;
-        }
-        .login-container p.subtitle {
-            text-align: center;
-            color: var(--gray);
-            margin-bottom: 24px;
-            font-size: 15px;
-        }
-        input, select, button, textarea {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0;
-            border: 1px solid #D1D5DB;
-            border-radius: 8px;
-            font-size: 15px;
-        }
-        button {
-            background: var(--primary);
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-        }
-        button:hover { background: #0D9488; }
-        .btn-danger { background: var(--danger); }
-        .btn-danger:hover { background: #B91C1C; }
-        .btn-accent { background: var(--accent); }
-        .btn-accent:hover { background: #D97706; }
-        .btn-sm { width: auto; padding: 6px 12px; font-size: 13px; margin: 2px; }
-        .hint {
-            text-align: center;
-            font-size: 13px;
-            color: var(--gray);
-            margin-top: 15px;
-            line-height: 1.8;
-        }
-        .message {
-            padding: 12px;
-            border-radius: 6px;
-            margin: 10px 0;
-            display: none;
-            text-align: center;
-        }
-        .success { background: #D1FAE5; color: #065F46; display: block; }
-        .error { background: #FEE2E2; color: #991B1B; display: block; }
-        .hidden { display: none !important; }
-
-        /* هدر و منو */
-        header {
-            background: var(--primary);
-            color: white;
-            padding: 12px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        header h1 { font-size: 20px; }
-        .btn-logout {
-            background: var(--danger);
-            width: auto;
-            padding: 8px 16px;
-            font-size: 14px;
-        }
-        .nav-bar {
-            background: var(--white);
-            padding: 10px 5%;
-            position: sticky;
-            top: 0;
-            z-index: 99;
-            border-bottom: 1px solid #ddd;
-            overflow-x: auto;
-            white-space: nowrap;
-        }
-        .nav-btn {
-            display: inline-block;
-            background: transparent;
-            color: var(--primary);
-            border: 1px solid var(--primary);
-            padding: 8px 14px;
-            margin: 4px 2px;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-        .nav-btn:hover, .nav-btn.active {
-            background: var(--primary);
-            color: white;
-        }
-
-        /* محتوای صفحه */
-        .page {
-            padding: 20px 5%;
-            max-width: 1200px;
-            margin: 0 auto;
-            display: none;
-        }
-        .page.active { display: block; }
-        h2 { color: var(--primary); margin-bottom: 20px; font-size: 20px; }
-        h3 { color: #374151; margin-bottom: 12px; font-size: 16px; }
-        .card {
-            background: var(--white);
-            padding: 18px;
-            border-radius: 10px;
-            margin-bottom: 16px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-        }
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-        .summary-item {
-            background: var(--light);
-            padding: 15px;
-            border-radius: 8px;
-            text-align: center;
-        }
-        .summary-item.income { border-right: 4px solid var(--income); }
-        .summary-item.expense { border-right: 4px solid var(--expense); }
-        .summary-item strong {
-            display: block;
-            font-size: 20px;
-            color: var(--primary);
-            margin-top: 5px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-        th, td {
-            padding: 10px 8px;
-            text-align: right;
-            border-bottom: 1px solid #eee;
-            font-size: 14px;
-        }
-        th { background: var(--light); color: var(--primary); }
-        .text-center { text-align: center; color: var(--gray); padding: 20px; }
-        .search-box { margin-bottom: 15px; }
-        .search-box input { margin: 0; }
-        .tag {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 12px;
-        }
-        .tag.income { background: #D1FAE5; color: #065F46; }
-        .tag.expense { background: #FEE2E2; color: #991B1B; }
-        .tag.pending { background: #FEF3C7; color: #92400E; }
-        .tag.done { background: #D1FAE5; color: #065F46; }
-        .tag.cancel { background: #FEE2E2; color: #991B1B; }
-    </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171a1d">
+<title>سیستم مدیریت صرافی</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--ink:#20242a;--muted:#77808b;--line:#e7e9ed;--gold:#c49a45;--dark:#171a1d;--green:#16845b;--red:#c44848;--blue:#356fc2;--shadow:0 8px 28px #17202b0a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--dark);color:#fff}button.secondary{background:#eef0f3;color:#343a40}button.gold{background:var(--gold);color:#171717}button.danger{background:#fff0f0;color:var(--red)}button.small{padding:6px 9px;font-size:12px}.app{display:flex;min-height:100vh}.sidebar{width:245px;background:var(--dark);color:#fff;padding:22px 14px;flex-shrink:0}.brand{padding:8px 12px 22px;border-bottom:1px solid #ffffff1c;margin-bottom:16px}.brand b{font-size:19px;color:#e5c477}.brand small{display:block;color:#aeb4bb;margin-top:7px}.nav{display:grid;gap:6px}.nav button{background:transparent;color:#c7cbd0;text-align:right;border-radius:9px;padding:12px}.nav button.active,.nav button:hover{background:#ffffff14;color:#fff}.nav button span{display:inline-block;width:27px;color:#d6b66f}.sidefoot{font-size:11px;color:#9ba1a8;margin:25px 10px}.main{flex:1;min-width:0;padding:24px;max-width:1600px;margin:auto;width:100%}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.top h1{font-size:22px;margin:0}.muted{color:var(--muted)}.date{font-size:12px;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:var(--shadow)}.stat label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;margin-top:10px;direction:ltr;text-align:right}.stat small{color:var(--muted)}.section{display:none}.section.active{display:block}.panel{margin-bottom:15px}.panel h3{margin:0 0 15px;font-size:16px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field label{font-size:12px;color:#626b76}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe3e8;border-radius:9px;padding:10px;background:#fff;color:var(--ink);min-width:0}.field textarea{min-height:75px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:12px;white-space:nowrap}th{color:var(--muted);font-weight:600;background:#fafbfc}td b{font-size:13px}.positive{color:var(--green)}.negative{color:var(--red)}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#f0f2f5;font-size:11px}.empty{text-align:center;color:var(--muted);padding:25px}.notice{padding:11px 13px;background:#fff8e9;border:1px solid #f1dfb7;color:#795b20;border-radius:10px;font-size:12px;line-height:1.8;margin-bottom:14px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar h3{margin:0}.toolbar input{max-width:240px}.mini{font-size:11px;color:var(--muted)}.balance-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.balance{border:1px solid var(--line);border-radius:11px;padding:12px}.balance b{display:block;margin-top:7px;direction:ltr;text-align:right}.hidden{display:none!important}.mobilehead{display:none}
+@media(max-width:900px){.sidebar{width:205px}.cards{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:10px;position:sticky;top:0;z-index:5}.brand{display:none}.nav{display:flex;overflow:auto;gap:5px}.nav button{white-space:nowrap;padding:9px 11px;font-size:12px}.nav button span{width:auto;margin-left:5px}.sidefoot{display:none}.main{padding:15px 11px}.top h1{font-size:18px}.cards{gap:8px}.stat{padding:12px}.stat strong{font-size:18px}.grid2{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr 1fr}.balance-list{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.formgrid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}}
+</style></head>
 <body>
+<div class="app">
+<aside class="sidebar"><div class="brand"><b>صرافی | مدیریت مالی</b><small>سیستم حسابداری و معاملات</small></div>
+<nav class="nav" id="nav">
+<button class="active" data-tab="dashboard"><span>▦</span>داشبورد</button>
+<button data-tab="exchange"><span>⇄</span>خرید و فروش اسعار</button>
+<button data-tab="customers"><span>♙</span>مشتریان و حساب‌ها</button>
+<button data-tab="expenses"><span>−</span>مصارف دوکان</button>
+<button data-tab="remit"><span>⇢</span>حواله‌جات</button>
+<button data-tab="reports"><span>▤</span>گزارش‌ها</button>
+<button data-tab="journal"><span>☷</span>روزنامچه فعالیت</button>
+<button data-tab="settings"><span>⚙</span>تنظیمات و پشتیبان</button>
+</nav><div class="sidefoot">نسخه آفلاین • اطلاعات در همین مرورگر ذخیره می‌شود</div></aside>
+<main class="main">
+<div class="top"><div><h1 id="pageTitle">داشبورد صرافی</h1><div class="date" id="today"></div></div><button class="gold" onclick="backup()">دریافت پشتیبان</button></div>
 
-<!-- ========== صفحه ورود ========== -->
-<div id="loginPage" class="login-container">
-    <h2>💱 صرافی تیمورشاهی</h2>
-    <p class="subtitle">سیستم مدیریت صرافی</p>
-    
-    <input type="text" id="username" placeholder="نام کاربری">
-    <input type="password" id="password" placeholder="رمز عبور">
-    
-    <button onclick="loginUser()">ورود به سیستم</button>
-    
-    <div id="loginMsg" class="message"></div>
-    
-    <p class="hint">
-        🔑 ادمین: <strong>admin</strong> / <strong>1234</strong><br>
-        🔑 کاربر عادی: <strong>user</strong> / <strong>1234</strong>
-    </p>
+<section id="dashboard" class="section active">
+<div class="cards">
+<div class="stat"><label>موجودی نقدی صندوق (افغانی)</label><strong id="cash">۰</strong><small>پول نقد موجود</small></div>
+<div class="stat"><label>مفاد معاملات</label><strong class="positive" id="profit">۰</strong><small>مفاد فروش اسعار بر اساس بهای تمام‌شده</small></div>
+<div class="stat"><label>تاوان معاملات و مصارف</label><strong class="negative" id="loss">۰</strong><small>مصارف ثبت‌شده + تاوان فروش</small></div>
+<div class="stat"><label>حواله‌های ثبت‌شده</label><strong id="remitCount">۰</strong><small>تعداد حواله‌ها</small></div>
 </div>
-
-<!-- ========== سیستم اصلی ========== -->
-<div id="mainSystem" class="hidden">
-    <!-- هدر -->
-    <header>
-        <h1>💱 صرافی تیمورشاهی</h1>
-        <div>
-            <span id="userNameDisplay"></span>
-            <button class="btn-logout" onclick="logoutUser()">خروج</button>
-        </div>
-    </header>
-
-    <!-- منو -->
-    <div class="nav-bar">
-        <button class="nav-btn active" data-page="dashboard">داشبورد</button>
-        <button class="nav-btn" data-page="customers">مشتریان</button>
-        <button class="nav-btn" data-page="transactions">معاملات</button>
-        <button class="nav-btn" data-page="hawala">حواله‌ها</button>
-        <button class="nav-btn" data-page="expenses">مصارف</button>
-        <button class="nav-btn" data-page="reports">گزارشات</button>
-    </div>
-
-    <!-- ===== صفحه داشبورد ===== -->
-    <div id="dashboard" class="page active">
-        <h2>داشبورد</h2>
-        <div class="card">
-            <h3>✅ خوش آمدید به صرافی تیمورشاهی!</h3>
-            <p>امروز: <span id="todayDate"></span></p>
-        </div>
-        <div class="summary-grid">
-            <div class="summary-item income">امروز دریافت<strong id="dashIncome">۰</strong></div>
-            <div class="summary-item expense">امروز پرداخت<strong id="dashExpense">۰</strong></div>
-            <div class="summary-item">مجموع معاملات<strong id="dashTrans">۰</strong></div>
-            <div class="summary-item">مشتریان<strong id="dashCust">۰</strong></div>
-        </div>
-        <div class="card">
-            <h3>آخرین معاملات</h3>
-            <table><thead><tr><th>تاریخ</th><th>مشتری</th><th>نوع</th><th>مبلغ</th></tr></thead><tbody id="lastTrans"></tbody></table>
-        </div>
-    </div>
-
-    <!-- ===== صفحه مشتریان ===== -->
-    <div id="customers" class="page">
-        <h2>مدیریت مشتریان</h2>
-        <div class="card">
-            <h3>ثبت مشتری جدید</h3>
-            <form id="customerForm">
-                <input type="text" id="custName" placeholder="نام کامل مشتری" required>
-                <input type="text" id="custPhone" placeholder="شماره تماس">
-                <textarea id="custNote" placeholder="توضیحات" rows="2"></textarea>
-                <button type="submit">✅ ثبت مشتری</button>
-            </form>
-            <div id="custMsg" class="message"></div>
-        </div>
-        <div class="card">
-            <h3>لیست مشتریان</h3>
-            <div class="search-box"><input type="text" id="searchCust" placeholder="جستجوی مشتری..." oninput="filterCustomers()"></div>
-            <table><thead><tr><th>#</th><th>نام</th><th>شماره</th><th>بدهی</th><th>طلب</th><th>عملیات</th></tr></thead><tbody id="custList"></tbody></table>
-        </div>
-    </div>
-
-    <!-- ===== صفحه معاملات ===== -->
-    <div id="transactions" class="page">
-        <h2>ثبت معامله</h2>
-        <div class="card">
-            <h3>معامله جدید</h3>
-            <form id="transForm">
-                <select id="transCust" required><option value="">انتخاب مشتری...</option></select>
-                <select id="transType" required>
-                    <option value="">نوع معامله...</option>
-                    <option value="خرید">💰 خرید ارز از مشتری</option>
-                    <option value="فروش">💵 فروش ارز به مشتری</option>
-                </select>
-                <select id="transCurrency">
-                    <option value="افغانی">افغانی</option>
-                    <option value="دالر">دالر</option>
-                    <option value="یورو">یورو</option>
-                </select>
-                <input type="number" id="transAmount" placeholder="مقدار" step="0.01" required>
-                <input type="number" id="transRate" placeholder="نرخ" step="0.01" required>
-                <input type="text" id="transDesc" placeholder="توضیحات (اختیاری)">
-                <button type="submit">✅ ثبت معامله</button>
-            </form>
-            <div id="transMsg" class="message"></div>
-        </div>
-        <div class="card">
-            <h3>لیست معاملات</h3>
-            <table><thead><tr><th>تاریخ</th><th>مشتری</th><th>نوع</th><th>ارز</th><th>مبلغ</th><th>نرخ</th><th>مجموع</th></tr></thead><tbody id="transList"></tbody></table>
-        </div>
-    </div>
-
-    <!-- ===== صفحه حواله‌ها ===== -->
-    <div id="hawala" class="page">
-        <h2>حواله‌ها</h2>
-        <div class="card">
-            <h3>ثبت حواله جدید</h3>
-            <form id="hawalaForm">
-                <select id="hawalaCust" required><option value="">انتخاب مشتری...</option></select>
-                <select id="hawalaDir" required>
-                    <option value="">نوع حواله...</option>
-                    <option value="دریافتی">📥 حواله دریافتی</option>
-                    <option value="پرداختی">📤 حواله پرداختی</option>
-                </select>
-                <input type="text" id="hawalaFromTo" placeholder="از کجا / به کجا" required>
-                <input type="number" id="hawalaAmount" placeholder="مبلغ" step="0.01" required>
-                <input type="text" id="hawalaTrack" placeholder="شماره پیگیری">
-                <textarea id="hawalaNote" placeholder="توضیحات" rows="2"></textarea>
-                <button type="submit">✅ ثبت حواله</button>
-            </form>
-            <div id="hawalaMsg" class="message"></div>
-        </div>
-        <div class="card">
-            <h3>لیست حواله‌ها</h3>
-            <table><thead><tr><th>تاریخ</th><th>مشتری</th><th>نوع</th><th>مبلغ</th><th>مبدا/مقصد</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="hawalaList"></tbody></table>
-        </div>
-    </div>
-
-    <!-- ===== صفحه مصارف ===== -->
-    <div id="expenses" class="page">
-        <h2>مصارف روزانه</h2>
-        <div class="card">
-            <h3>ثبت مصرف جدید</h3>
-            <form id="expenseForm">
-                <input type="text" id="expenseTitle" placeholder="عنوان مصرف" required>
-                <input type="number" id="expenseAmount" placeholder="مبلغ (افغانی)" step="0.01" required>
-                <textarea id="expenseNote" placeholder="توضیحات" rows="2"></textarea>
-                <button type="submit">✅ ثبت مصرف</button>
-            </form>
-            <div id="expenseMsg" class="message"></div>
-        </div>
-        <div class="card">
-            <h3>لیست مصارف</h3>
-            <table><thead><tr><th>تاریخ</th><th>عنوان</th><th>مبلغ</th><th>ثبت‌کننده</th></tr></thead><tbody id="expenseList"></tbody></table>
-        </div>
-    </div>
-
-    <!-- ===== صفحه گزارشات ===== -->
-    <div id="reports" class="page">
-        <h2>گزارشات</h2>
-        <div class="card">
-            <h3>بازه زمانی</h3>
-            <input type="date" id="repFrom">
-            <input type="date" id="repTo">
-            <button onclick="genReport()">🔍 گرفتن گزارش</button>
-        </div>
-        <div class="card">
-            <h3>خلاصه گزارش</h3>
-            <div class="summary-grid">
-                <div class="summary-item income">کل دریافت<strong id="repTotalIncome">۰</strong></div>
-                <div class="summary-item expense">کل پرداخت<strong id="repTotalExpense">۰</strong></div>
-                <div class="summary-item">مجموع مصارف<strong id="repTotalExpenseAmt">۰</strong></div>
-                <div class="summary-item">خالص<strong id="repNet">۰</strong></div>
-            </div>
-        </div>
-        <div class="card">
-            <h3>جزئیات</h3>
-            <table><thead><tr><th>تاریخ</th><th>نوع</th><th>مشتری/عنوان</th><th>دریافت</th><th>پرداخت</th></tr></thead><tbody id="repDetail"></tbody></table>
-        </div>
-    </div>
+<div class="grid2">
+<div class="panel"><h3>موجودی اسعار</h3><div class="balance-list" id="currencyBalances"></div></div>
+<div class="panel"><h3>خلاصه حساب مشتریان</h3><div class="balance-list"><div class="balance"><span class="mini">طلب از مشتریان</span><b id="receivables">۰ AFN</b></div><div class="balance"><span class="mini">بدهی به مشتریان</span><b id="payables">۰ AFN</b></div><div class="balance"><span class="mini">تعداد مشتریان</span><b id="customerCount">۰</b></div></div></div>
 </div>
+<div class="panel"><h3>آخرین فعالیت‌ها</h3><div class="tablewrap" id="recent"></div></div>
+</section>
 
+<section id="exchange" class="section">
+<div class="notice">در خرید اسعار، صندوق افغانی کاهش و موجودی ارز افزایش می‌یابد. در فروش، برعکس آن انجام می‌شود. نرخ خرید و فروش جداگانه ثبت می‌گردد.</div>
+<div class="panel"><h3>ثبت خرید یا فروش اسعار</h3>
+<div class="formgrid">
+<div class="field"><label>نوع معامله</label><select id="exType"><option value="buy">خرید ارز از مشتری</option><option value="sell">فروش ارز به مشتری</option></select></div>
+<div class="field"><label>نوع اسعار</label><select id="exCurrency"></select></div>
+<div class="field"><label>مقدار اسعار</label><input id="exAmount" type="number" min="0" step="any" placeholder="مثلاً 100"></div>
+<div class="field"><label>نرخ هر واحد به افغانی</label><input id="exRate" type="number" min="0" step="any" placeholder="مثلاً 70.50"></div>
+<div class="field"><label>مشتری (اختیاری)</label><select id="exCustomer"><option value="">بدون مشتری</option></select></div>
+<div class="field"><label>توضیحات</label><input id="exNote" placeholder="یادداشت معامله"></div>
+</div><div class="mini" id="exTotal">مجموع معامله: ۰ افغانی</div>
+<div class="actions"><button onclick="addExchange()">ثبت معامله</button><button class="secondary" onclick="clearExchange()">پاک‌کردن فورم</button></div></div>
+<div class="panel"><div class="toolbar"><h3>تاریخچه خرید و فروش</h3><input id="exSearch" placeholder="جستجو..." oninput="renderEx()"></div><div class="tablewrap" id="exTable"></div></div>
+</section>
+
+<section id="customers" class="section">
+<div class="panel"><h3>ثبت مشتری جدید</h3><div class="formgrid"><div class="field"><label>نام مشتری</label><input id="cName" placeholder="نام و تخلص"></div><div class="field"><label>شماره تماس</label><input id="cPhone" placeholder="07xxxxxxxx"></div><div class="field"><label>یادداشت</label><input id="cNote" placeholder="آدرس یا توضیحات"></div></div><div class="actions"><button onclick="addCustomer()">ثبت مشتری</button></div></div>
+<div class="panel"><h3>ثبت حساب مشتری (طلب یا بدهی)</h3><div class="formgrid"><div class="field"><label>مشتری</label><select id="aCustomer"></select></div><div class="field"><label>نوع حساب</label><select id="aType"><option value="receivable">طلب از مشتری (مشتری بدهکار شد)</option><option value="payable">بدهی به مشتری (ما بدهکار شدیم)</option><option value="collect">دریافت طلب از مشتری</option><option value="pay">پرداخت بدهی به مشتری</option></select></div><div class="field"><label>مبلغ افغانی</label><input id="aAmount" type="number" min="0" step="any"></div><div class="field"><label>توضیحات</label><input id="aNote" placeholder="شرح حساب"></div></div><div class="actions"><button onclick="addAccount()">ثبت حساب</button></div></div>
+<div class="panel"><h3>فهرست مشتریان و موجودی حساب</h3><div class="tablewrap" id="customerTable"></div></div>
+</section>
+
+<section id="expenses" class="section">
+<div class="panel"><h3>ثبت مصارف دوکانداری</h3><div class="formgrid"><div class="field"><label>نوع مصرف</label><select id="expenseType"><option>کرایه دوکان</option><option>برق و خدمات</option><option>معاشات</option><option>ترانسپورت</option><option>خوراک و چای</option><option>سایر مصارف</option></select></div><div class="field"><label>مبلغ (افغانی)</label><input id="expenseAmount" type="number" min="0" step="any"></div><div class="field"><label>توضیحات</label><input id="expenseNote"></div></div><div class="actions"><button onclick="addExpense()">ثبت مصرف</button></div></div>
+<div class="panel"><h3>لیست مصارف</h3><div class="tablewrap" id="expenseTable"></div></div>
+</section>
+
+<section id="remit" class="section">
+<div class="panel"><h3>ثبت حواله جدید</h3><div class="formgrid"><div class="field"><label>نوع حواله</label><select id="rType"><option value="send">ارسال حواله</option><option value="receive">دریافت حواله</option></select></div><div class="field"><label>نام فرستنده</label><input id="rSender"></div><div class="field"><label>نام گیرنده</label><input id="rReceiver"></div><div class="field"><label>شماره تماس گیرنده</label><input id="rPhone"></div><div class="field"><label>مبلغ حواله (افغانی)</label><input id="rAmount" type="number" min="0" step="any"></div><div class="field"><label>کمیشن (افغانی)</label><input id="rFee" type="number" min="0" step="any" value="0"></div><div class="field"><label>کد حواله</label><input id="rCode"></div><div class="field"><label>ملاحظات</label><input id="rNote"></div></div><div class="actions"><button onclick="addRemit()">ثبت حواله</button></div></div>
+<div class="panel"><h3>حواله‌های ثبت‌شده</h3><div class="tablewrap" id="remitTable"></div></div></section>
+
+<section id="reports" class="section">
+<div class="panel"><h3>گزارش مالی</h3><div class="formgrid"><div class="field"><label>از تاریخ</label><input type="date" id="fromDate"></div><div class="field"><label>تا تاریخ</label><input type="date" id="toDate"></div><div class="field"><label>نوع گزارش</label><select id="reportType"><option value="all">تمام فعالیت‌ها</option><option value="exchange">خرید و فروش اسعار</option><option value="expense">مصارف</option><option value="remit">حواله‌جات</option><option value="account">حساب مشتریان</option></select></div></div><div class="actions"><button onclick="renderReport()">تهیه گزارش</button><button class="secondary" onclick="print()">چاپ / ذخیره PDF</button></div><div id="reportSummary" style="margin-top:15px"></div><div class="tablewrap" id="reportTable"></div></div>
+</section>
+
+<section id="journal" class="section">
+<div class="panel"><div class="toolbar"><div><h3>روزنامچه تمام فعالیت‌ها</h3><div class="mini">ثبت زمان، نوع فعالیت، مقدار، تغییر صندوق و مانده پس از هر فعالیت</div></div><button class="secondary small" onclick="exportCSV()">خروجی Excel (CSV)</button></div><div class="tablewrap" id="journalTable"></div></div>
+</section>
+
+<section id="settings" class="section">
+<div class="panel"><h3>تنظیمات اسعار</h3><div class="notice">ارزهای پیش‌فرض شامل AFN، USD، EUR، PKR و IRR است. می‌توانید ارزهای دیگر را اضافه کنید. حذف ارز دارای معامله ممکن نیست.</div><div class="formgrid"><div class="field"><label>نام یا کد ارز</label><input id="newCurrency" placeholder="مثلاً AED"></div><div class="field"><label>نام نمایشی</label><input id="newCurrencyName" placeholder="درهم امارات"></div></div><div class="actions"><button onclick="addCurrency()">افزودن ارز</button></div><div id="currencySettings" style="margin-top:15px"></div></div>
+<div class="panel"><h3>پشتیبان‌گیری و بازیابی</h3><p class="mini">برای جلوگیری از ضایع‌شدن اطلاعات، هر چند وقت یک‌بار فایل پشتیبان بگیرید. اطلاعات این نسخه فقط در همین مرورگر و دستگاه ذخیره می‌شود.</p><div class="actions"><button onclick="backup()">دانلود فایل پشتیبان</button><label class="secondary" style="padding:10px 14px;border-radius:10px;cursor:pointer">بازیابی پشتیبان<input type="file" accept=".json,application/json" onchange="restore(event)" hidden></label><button class="danger" onclick="resetData()">پاک‌کردن تمام اطلاعات</button></div></div>
+</section>
+</main></div>
 <script>
-// داده‌های ذخیره شده
-let currentUser = null;
-let customers = JSON.parse(localStorage.getItem('custs') || '[]');
-let transactions = JSON.parse(localStorage.getItem('trans') || '[]');
-let hawalas = JSON.parse(localStorage.getItem('hawala') || '[]');
-let expenses = JSON.parse(localStorage.getItem('exp') || '[]');
-
-const users = { admin: {p:'1234',n:'مدیریت سیستم'}, user: {p:'1234',n:'کاربر عادی'} };
-
-// تاریخ امروز
-function todayDate() { return new Date().toISOString().split('T')[0]; }
-document.getElementById('todayDate').textContent = todayDate();
-
-// ===== ورود =====
-function loginUser() {
-    let u = document.getElementById('username').value.trim();
-    let p = document.getElementById('password').value.trim();
-    let msg = document.getElementById('loginMsg');
-    if (users[u] && users[u].p === p) {
-        currentUser = u;
-        localStorage.setItem('activeUser', u);
-        openSystem(users[u].n);
-    } else {
-        msg.textContent = '❌ نام کاربری یا رمز اشتباه است!';
-        msg.className = 'message error';
-    }
-}
-function logoutUser() {
-    currentUser = null;
-    localStorage.removeItem('activeUser');
-    document.getElementById('loginPage').classList.remove('hidden');
-    document.getElementById('mainSystem').classList.add('hidden');
-    document.getElementById('username').value = '';
-    document.getElementById('password').value = '';
-}
-function openSystem(name) {
-    document.getElementById('loginPage').classList.add('hidden');
-    document.getElementById('mainSystem').classList.remove('hidden');
-    document.getElementById('userNameDisplay').textContent = name;
-    refreshAll();
-}
-
-// بررسی خودکار ورود
-window.onload = function() {
-    let saved = localStorage.getItem('activeUser');
-    if (saved && users[saved]) {
-        currentUser = saved;
-        openSystem(users[saved].n);
-    }
-};
-
-// ===== منوی صفحه‌ها =====
-document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-        document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-        this.classList.add('active');
-        document.getElementById(this.dataset.page).classList.add('active');
-        if (this.dataset.page === 'reports') genReport();
-    });
-});
-
-// ===== ذخیره داده‌ها =====
-function saveData() {
-    localStorage.setItem('custs', JSON.stringify(customers));
-    localStorage.setItem('trans', JSON.stringify(transactions));
-    localStorage.setItem('hawala', JSON.stringify(hawalas));
-    localStorage.setItem('exp', JSON.stringify(expenses));
-}
-
-// ===== مشتریان =====
-document.getElementById('customerForm').addEventListener('submit', e => {
-    e.preventDefault();
-    let name = document.getElementById('custName').value.trim();
-    let phone = document.getElementById('custPhone').value.trim();
-    let note = document.getElementById('custNote').value.trim();
-    customers.push({id:Date.now(), name, phone, note, debt:0, claim:0});
-    saveData();
-    document.getElementById('custMsg').textContent = '✅ مشتری ثبت شد';
-    document.getElementById('custMsg').className = 'message success';
-    document.getElementById('customerForm').reset();
-    setTimeout(()=>document.getElementById('custMsg').style.display='none',2500);
-    refreshAll();
-});
-function renderCustList(list = customers) {
-    let html = list.length ? list.map(c => `
-        <tr>
-            <td>${c.id.toString().slice(-5)}</td>
-            <td>${c.name}</td>
-            <td>${c.phone || '-'}</td>
-            <td style="color:var(--expense)">${c.debt.toFixed(2)}</td>
-            <td style="color:var(--income)">${c.claim.toFixed(2)}</td>
-            <td><button class="btn-sm btn-danger" onclick="delCust(${c.id})">حذف</button></td>
-        </tr>`).join('') : '<tr><td colspan="6" class="text-center">مشتری وجود ندارد</td></tr>';
-    document.getElementById('custList').innerHTML = html;
-}
-function filterCustomers() {
-    let q = document.getElementById('searchCust').value.trim().toLowerCase();
-    renderCustList(customers.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q)));
-}
-function delCust(id) {
-    if(confirm('مطمئن هستید؟')) {
-        customers = customers.filter(c => c.id !== id);
-        saveData(); refreshAll();
-    }
-}
-
-// ===== معاملات =====
-document.getElementById('transForm').addEventListener('submit', e => {
-    e.preventDefault();
-    let cid = parseInt(document.getElementById('transCust').value);
-    let type = document.getElementById('transType').value;
-    let curr = document.getElementById('transCurrency').value;
-    let amt = parseFloat(document.getElementById('transAmount').value);
-    let rate = parseFloat(document.getElementById('transRate').value);
-    let desc = document.getElementById('transDesc').value.trim();
-    let total = amt * rate;
-    let cust = customers.find(c => c.id === cid);
-    if (type === 'خرید') { cust.debt += total; } else { cust.claim += total; }
-    transactions.unshift({id:Date.now(), date:todayDate(), cid, cname:cust.name, type, curr, amt, rate, total, desc});
-    saveData();
-    document.getElementById('transMsg').textContent = '✅ معامله ثبت شد';
-    document.getElementById('transMsg').className = 'message success';
-    document.getElementById('transForm').reset();
-    setTimeout(()=>document.getElementById('transMsg').style.display='none',2500);
-    refreshAll();
-});
-function renderTransList() {
-    let html = transactions.length ? transactions.map(t => `
-        <tr>
-            <td>${t.date}</td>
-            <td>${t.cname}</td>
-            <td>${t.type === 'خرید' ? '💰 خرید' : '💵 فروش'}</td>
-            <td>${t.curr}</td>
-            <td>${t.amt}</td>
-            <td>${t.rate}</td>
-            <td>${t.total.toFixed(2)}</td>
-        </tr>`).join('') : '<tr><td colspan="7" class="text-center">معامله‌ای ثبت نشده</td></tr>';
-    document.getElementById('transList').innerHTML = html;
-}
-
-// ===== حواله‌ها =====
-document.getElementById('hawalaForm').addEventListener('submit', e => {
-    e.preventDefault();
-    let cid = parseInt(document.getElementById('hawalaCust').value);
-    let dir = document.getElementById('hawalaDir').value;
-    let ft = document.getElementById('hawalaFromTo').value.trim();
-    let amt = parseFloat(document.getElementById('hawalaAmount').value);
-    let track = document.getElementById('hawalaTrack').value.trim();
-    let note = document.getElementById('hawalaNote').value.trim();
-    let cust = customers.find(c => c.id === cid);
-    hawalas.unshift({id:Date.now(), date:todayDate(), cid, cname:cust.name, dir, ft, amt, track, note, status:'در انتظار'});
-    saveData();
-    document.getElementById('hawalaMsg').textContent = '✅ حواله ثبت شد';
-    document.getElementById('hawalaMsg').className = 'message success';
-    document.getElementById('hawalaForm').reset();
-    setTimeout(()=>document.getElementById('hawalaMsg').style.display='none',2500);
-    refreshAll();
-});
-function renderHawalaList() {
-    let html = hawalas.length ? hawalas.map(h => `
-        <tr>
-            <td>${h.date}</td>
-            <td>${h.cname}</td>
-            <td>${h.dir === 'دریافتی' ? '📥 دریافتی' : '📤 پرداختی'}</td>
-            <td>${h.amt}</td>
-            <td>${h.ft}</td>
-            <td><span class="tag ${h.status === 'تکمیل شد' ? 'done' : h.status === 'لغو شد' ? 'cancel' : 'pending'}">${h.status}</span></td>
-            <td>
-                ${h.status === 'در انتظار' ? `<button class="btn-sm" onclick="updHawala(${h.id},'تکمیل شد')">✅</button><button class="btn-sm btn-danger" onclick="updHawala(${h.id},'لغو شد')">❌</button>` : ''}
-            </td>
-        </tr>`).join('') : '<tr><td colspan="7" class="text-center">حواله‌ای ثبت نشده</td></tr>';
-    document.getElementById('hawalaList').innerHTML = html;
-}
-function updHawala(id, st) {
-    let h = hawalas.find(x=>x.id===id);
-    if(h) { h.status = st; saveData(); refreshAll(); }
-}
-
-// ===== مصارف =====
-document.getElementById('expenseForm').addEventListener('submit', e => {
-    e.preventDefault();
-    let title = document.getElementById('expenseTitle').value.trim();
-    let amt = parseFloat(document.getElementById('expenseAmount').value);
-    let note = document.getElementById('expenseNote').value.trim();
-    expenses.unshift({id:Date.now(), date:todayDate(), title, amount:amt, note, user:currentUser});
-    saveData();
-    document.getElementById('expenseMsg').textContent = '✅ مصرف ثبت شد';
-    document.getElementById('expenseMsg').className = 'message success';
-    document.getElementById('expenseForm').reset();
-    setTimeout(()=>document.getElementById('expenseMsg').style.display='none',2500);
-    refreshAll();
-});
-function renderExpenseList() {
-    let html = expenses.length ? expenses.map(e => `
-        <tr>
-            <td>${e.date}</td>
-            <td>${e.title}</td>
-            <td>${e.amount.toFixed(2)}</td>
-            <td>${e.user}</td>
-        </tr>`).join('') : '<tr><td colspan="4" class="text-center">مصرفی ثبت نشده</td></tr>';
-    document.getElementById('expenseList').innerHTML = html;
-}
-
-// ===== گزارشات =====
-function genReport() {
-    let from = document.getElementById('repFrom').value || todayDate();
-    let to = document.getElementById('repTo').value || todayDate();
-    let filtTrans = transactions.filter(t => t.date >= from && t.date <= to);
-    let filtHawala = hawalas.filter(h => h.date >= from && h.date <= to && h.status === 'تکمیل شد');
-    let filtExp = expenses.filter(e => e.date >= from && e.date <= to);
-    
-    let totalIncome = filtTrans.filter(t=>t.type==='فروش').reduce((s,t)=>s+t.total,0)
-        + filtHawala.filter(h=>h.dir==='دریافتی').reduce((s,h)=>s+h.amt,0);
-    let totalExpense = filtTrans.filter(t=>t.type==='خرید').reduce((s,t)=>s+t.total,0)
-        + filtHawala.filter(h=>h.dir==='پرداختی').reduce((s,h)=>s+h.amt,0);
-    let totalExpAmt = filtExp.reduce((s,e)=>s+e.amount,0);
-    
-    document.getElementById('repTotalIncome').textContent = totalIncome.toFixed(2);
-    document.getElementById('repTotalExpense').textContent = totalExpense.toFixed(2);
-    document.getElementById('repTotalExpenseAmt').textContent = totalExpAmt.toFixed(2);
-    document.getElementById('repNet').textContent = (totalIncome - totalExpense - totalExpAmt).toFixed(2);
-    
-    let detail = [];
-    filtTrans.forEach(t => detail.push({date:t.date, type:'معامله', name:t.cname, income:t.type==='فروش'?t.total:0, expense:t.type==='خرید'?t.total:0}));
-    filtHawala.forEach(h => detail.push({date:h.date, type:'حواله', name:h.cname, income:h.dir==='دریافتی'?h.amt:0, expense:h.dir==='پرداختی'?h.amt:0}));
-    filtExp.forEach(e => detail.push({date:e.date, type:'مصرف', name:e.title, income:0, expense:e.amount}));
-    detail.sort((a,b)=>b.date.localeCompare(a.date));
-    
-    document.getElementById('repDetail').innerHTML = detail.length ? detail.map(d=>`
-        <tr>
-            <td>${d.date}</td>
-            <td>${d.type}</td>
-            <td>${d.name}</td>
-            <td>${d.income?d.income.toFixed(2):'-'}</td>
-            <td>${d.expense?d.expense.toFixed(2):'-'}</td>
-        </tr>`).join('') : '<tr><td colspan="5" class="text-center">داده‌ای یافت نشد</td></tr>';
-}
-
-// ===== بروزرسانی همه =====
-function refreshAll() {
-    // داشبورد
-    let today = todayDate();
-    let dayTrans = transactions.filter(t=>t.date===today);
-    let dayHawala = hawalas.filter(h=>h.date===today && h.status==='تکمیل شد');
-    let dayIncome = dayTrans.filter(t=>t.type==='فروش').reduce((s,t)=>s+t.total,0)
-        + dayHawala.filter(h=>h.dir==='دریافتی').reduce((s,h)=>s+h.amt,0);
-    let dayExpense = dayTrans.filter(t=>t.type==='خرید').reduce((s,t)=>s+t.total,0)
-        + dayHawala.filter(h=>h.dir==='پرداختی').reduce((s,h)=>s+h.amt,0);
-    document.getElementById('dashIncome').textContent = dayIncome.toFixed(2);
-    document.getElementById('dashExpense').textContent = dayExpense.toFixed(2);
-    document.getElementById('dashTrans').textContent = transactions.length;
-    document.getElementById('dashCust').textContent = customers.length;
-    
-    let last5 = transactions.slice(0,5);
-    document.getElementById('lastTrans').innerHTML = last5.length ? last5.map(t=>`
-        <tr><td>${t.date}</td><td>${t.cname}</td><td>${t.type}</td><td>${t.total.toFixed(2)}</td></tr>`).join('')
-        : '<tr><td colspan="4" class="text-center">هنوز معامله‌ای ثبت نشده</td></tr>';
-    
-    // لیست‌ها
-    renderCustList();
-    renderTransList();
-    renderHawalaList();
-    renderExpenseList();
-    
-    // آپشن‌های مشتری در فرم‌ها
-    let opt = customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
-    document.getElementById('transCust').innerHTML = '<option value="">انتخاب مشتری...</option>' + opt;
-    document.getElementById('hawalaCust').innerHTML = '<option value="">انتخاب مشتری...</option>' + opt;
-}
-</script>
-
-</body>
-</html>
+const KEY='sarafi_manager_v1';
+const defaults=[{code:'AFN',name:'افغانی'},{code:'USD',name:'دالر امریکایی'},{code:'EUR',name:'یورو'},{code:'PKR',name:'کلدار پاکستانی'},{code:'IRR',name:'تومان ایرانی'}];
+let db=load();
+function fresh(){return {currencies:defaults,customers:[],exchanges:[],expenses:[],remits:[],accounts:[],journal:[],cash:0};}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));refreshAll()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function now(){return new Date().toISOString()}
+function fmt(n){return (Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})}
+function dateFmt(s){return new Date(s).toLocaleString('fa-AF',{dateStyle:'short',timeStyle:'short'})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return fmt(n)+' AFN'}
+function addJournal(type,desc,amount,cashDelta,extra={}){db.journal.unshift({id:id(),date:now(),type,desc,amount:Number(amount)||0,cashDelta:Number(cashDelta)||0,cashAfter:db.cash,...extra})}
+function currencyStock(code){let total=0;db.exchanges.forEach(x=>{if(x.currency===code)total+=(x.type==='buy'?1:-1)*x.amount});return total}
+function avgCost(code){let qty=0,cost=0;const rows=[...db.exchanges].sort((a,b)=>new Date(a.date)-new Date(b.date));for(const x of rows){if(x.currency!==code)continue;if(x.type==='buy'){cost+=x.amount*x.rate;qty+=x.amount}else if(qty>0){let avg=cost/qty;cost-=Math.min(x.amount,qty)*avg;qty-=Math.min(x.amount,qty)}}return qty>0?cost/qty:0}
+function totalProfit(){return db.exchanges.reduce((s,x)=>s+(x.type==='sell'?(x.rate-Number(x.costRate||0))*x.amount:0),0)}
+function totalLoss(){return db.expenses.reduce((s,x)=>s+x.amount,0)+db.exchanges.reduce((s,x)=>s+(x.type==='sell'?Math.max(0,(Number(x.costRate||0)-x.rate)*x.amount):0),0)}
+function customerBalance(cid){let r=0,p=0;db.accounts.filter(a=>a.customer===cid).forEach(a=>{if(a.type==='receivable')r+=a.amount;if(a.type==='collect')r-=a.amount;if(a.type==='payable')p+=a.amount;if(a.type==='pay')p-=a.amount});return {r,p,net:r-p}}
+function populate(){let opts=db.currencies.filter(c=>c.code!=='AFN').map(c=>`<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.name)}</option>`).join('');document.getElementById('exCurrency').innerHTML=opts;let cs=db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');document.getElementById('exCustomer').innerHTML='<option value="">بدون مشتری</option>'+cs;document.getElementById('aCustomer').innerHTML=cs||'<option value="">ابتدا مشتری ثبت کنید</option>'}
+function table(rows,heads){if(!rows.length)return '<div class="empty">هنوز معلومات ثبت نشده است.</div>';return `<table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`}
+function refreshAll(){populate();renderDashboard();renderEx();renderCustomers();renderExpenses();renderRemits();renderJournal();renderCurrencies()}
+function renderDashboard(){document.getElementById('cash').textContent=fmt(db.cash);document.getElementById('profit').textContent=fmt(totalProfit());document.getElementById('loss').textContent=fmt(totalLoss());document.getElementById('remitCount').textContent=fmt(db.remits.length);document.getElementById('receivables').textContent=money(db.accounts.reduce((s,a)=>s+(a.type==='receivable'?a.amount:a.type==='collect'?-a.amount:0),0));document.getElementById('payables').textContent=money(db.accounts.reduce((s,a)=>s+(a.type==='payable'?a.amount:a.type==='pay'?-a.amount:0),0));document.getElementById('customerCount').textContent=db.customers.length;document.getElementById('currencyBalances').innerHTML=db.currencies.filter(c=>c.code!=='AFN').map(c=>`<div class="balance"><span>${esc(c.name)} (${esc(c.code)})</span><b>${fmt(currencyStock(c.code))}</b></div>`).join('')||'—';document.getElementById('recent').innerHTML=table(db.journal.slice(0,7).map(j=>`<tr><td>${dateFmt(j.date)}</td><td>${esc(j.type)}</td><td>${esc(j.desc)}</td><td>${money(j.amount)}</td><td class="${j.cashDelta>=0?'positive':'negative'}">${j.cashDelta>=0?'+':''}${money(j.cashDelta)}</td><td>${money(j.cashAfter)}</td></tr>`),['تاریخ','فعالیت','شرح','مبلغ','تغییر صندوق','مانده صندوق'])}
+function clearExchange(){['exAmount','exRate','exNote'].forEach(x=>document.getElementById(x).value='');document.getElementById('exCustomer').value=''}
+function addExchange(){let type=document.getElementById('exType').value,cur=document.getElementById('exCurrency').value,amount=+document.getElementById('exAmount').value,rate=+document.getElementById('exRate').value;if(!cur||amount<=0||rate<=0)return alert('نوع اسعار، مقدار و نرخ را درست وارد کنید.');let total=amount*rate;if(type==='sell'&&currencyStock(cur)<amount)return alert('موجودی این ارز کافی نیست. موجودی: '+fmt(currencyStock(cur)));let costRate=type==='sell'?avgCost(cur):rate;if(type==='buy'&&db.cash<total)return alert('موجودی صندوق افغانی برای این خرید کافی نیست.');let customer=document.getElementById('exCustomer').value;let x={id:id(),date:now(),type,currency:cur,amount,rate,total,costRate,customer,note:document.getElementById('exNote').value};db.exchanges.push(x);db.cash+=type==='buy'?-total:total;addJournal(type==='buy'?'خرید اسعار':'فروش اسعار',`${fmt(amount)} ${cur} با نرخ ${fmt(rate)}`,total,type==='buy'?-total:total,{currency:cur,quantity:amount});save();clearExchange()}
+function renderEx(){let q=(document.getElementById('exSearch')?.value||'').toLowerCase();let rows=[...db.exchanges].reverse().filter(x=>(x.currency+x.type+x.note).toLowerCase().includes(q)).map(x=>`<tr><td>${dateFmt(x.date)}</td><td>${x.type==='buy'?'خرید':'فروش'}</td><td>${x.currency}</td><td>${fmt(x.amount)}</td><td>${fmt(x.rate)}</td><td>${money(x.total)}</td><td>${x.type==='sell'?money((x.rate-x.costRate)*x.amount):'—'}</td></tr>`);document.getElementById('exTable').innerHTML=table(rows,['تاریخ','نوع','اسعار','مقدار','نرخ','مجموع','مفاد/تاوان فروش'])}
+function addCustomer(){let name=document.getElementById('cName').value.trim();if(!name)return alert('نام مشتری را وارد کنید.');db.customers.push({id:id(),name,phone:document.getElementById('cPhone').value,note:document.getElementById('cNote').value,date:now()});['cName','cPhone','cNote'].forEach(x=>document.getElementById(x).value='');save()}
+function addAccount(){let customer=document.getElementById('aCustomer').value,type=document.getElementById('aType').value,amount=+document.getElementById('aAmount').value;if(!customer||amount<=0)return alert('مشتری و مبلغ را مشخص کنید.');let bal=customerBalance(customer);if(type==='collect'&&bal.r<amount)return alert('مبلغ دریافت از طلب مشتری بیشتر است.');if(type==='pay'&&bal.p<amount)return alert('مبلغ پرداخت از بدهی مشتری بیشتر است.');let a={id:id(),date:now(),customer,type,amount,note:document.getElementById('aNote').value};db.accounts.push(a);let cashDelta=(type==='collect'?amount:type==='pay'?-amount:0);db.cash+=cashDelta;addJournal(({receivable:'ثبت طلب از مشتری',payable:'ثبت بدهی به مشتری',collect:'دریافت طلب مشتری',pay:'پرداخت بدهی مشتری'})[type],db.customers.find(c=>c.id===customer).name+' — '+(a.note||''),amount,cashDelta);document.getElementById('aAmount').value='';document.getElementById('aNote').value='';save()}
+function renderCustomers(){let rows=db.customers.map(c=>{let b=customerBalance(c.id);return `<tr><td><b>${esc(c.name)}</b><div class="mini">${esc(c.phone)}</div></td><td>${money(b.r)}</td><td>${money(b.p)}</td><td>${money(b.net)}</td><td>${esc(c.note)}</td></tr>`});document.getElementById('customerTable').innerHTML=table(rows,['مشتری','طلب از مشتری','بدهی به مشتری','حساب خالص (طلب منهای بدهی)','یادداشت'])}
+function addExpense(){let amount=+document.getElementById('expenseAmount').value;if(amount<=0||amount>db.cash)return alert('مبلغ مصرف را درست وارد کنید و موجودی صندوق را بررسی نمایید.');let x={id:id(),date:now(),type:document.getElementById('expenseType').value,amount,note:document.getElementById('expenseNote').value};db.expenses.push(x);db.cash-=amount;addJournal('مصرف دوکان',x.type+' '+x.note,amount,-amount);document.getElementById('expenseAmount').value='';document.getElementById('expenseNote').value='';save()}
+function renderExpenses(){document.getElementById('expenseTable').innerHTML=table([...db.expenses].reverse().map(x=>`<tr><td>${dateFmt(x.date)}</td><td>${esc(x.type)}</td><td>${esc(x.note)}</td><td class="negative">${money(x.amount)}</td></tr>`),['تاریخ','نوع مصرف','توضیحات','مبلغ'])}
+function addRemit(){let type=document.getElementById('rType').value,sender=document.getElementById('rSender').value.trim(),receiver=document.getElementById('rReceiver').value.trim(),amount=+document.getElementById('rAmount').value,fee=+document.getElementById('rFee').value||0;if(!sender||!receiver||amount<=0)return alert('نام فرستنده، گیرنده و مبلغ ضروری است.');let cashDelta=type==='send'?-amount-fee:amount+fee;if(type==='send'&&db.cash<amount+fee)return alert('موجودی صندوق کافی نیست.');let x={id:id(),date:now(),type,sender,receiver,phone:document.getElementById('rPhone').value,amount,fee,code:document.getElementById('rCode').value,note:document.getElementById('rNote').value};db.remits.push(x);db.cash+=cashDelta;addJournal(type==='send'?'ارسال حواله':'دریافت حواله',`${sender} ← ${receiver} | ${x.code}`,amount+fee,cashDelta);save();['rSender','rReceiver','rPhone','rAmount','rFee','rCode','rNote'].forEach(i=>document.getElementById(i).value='');}
+function renderRemits(){document.getElementById('remitTable').innerHTML=table([...db.remits].reverse().map(x=>`<tr><td>${dateFmt(x.date)}</td><td>${x.type==='send'?'ارسال':'دریافت'}</td><td>${esc(x.sender)}</td><td>${esc(x.receiver)}</td><td>${esc(x.phone)}</td><td>${money(x.amount)}</td><td>${money(x.fee)}</td><td><button class="small gold" onclick="shareRemit('${x.id}')">بل واتس‌اپ</button></td></tr>`),['تاریخ','نوع','فرستنده','گیرنده','تماس','مبلغ','کمیشن','بل'])}
+function shareRemit(key){let x=db.remits.find(r=>r.id===key);let msg=`رسید حواله صرافی\nنوع: ${x.type==='send'?'ارسال':'دریافت'}\nفرستنده: ${x.sender}\nگیرنده: ${x.receiver}\nشماره تماس: ${x.phone}\nمبلغ: ${fmt(x.amount)} افغانی\nکمیشن: ${fmt(x.fee)} افغانی\nکد حواله: ${x.code}\nتاریخ: ${dateFmt(x.date)}\nتشکر از اعتماد شما.`;window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
+function renderJournal(){document.getElementById('journalTable').innerHTML=table(db.journal.map(j=>`<tr><td>${dateFmt(j.date)}</td><td>${esc(j.type)}</td><td>${esc(j.desc)}</td><td>${money(j.amount)}</td><td class="${j.cashDelta>=0?'positive':'negative'}">${j.cashDelta>=0?'+':''}${money(j.cashDelta)}</td><td><b>${money(j.cashAfter)}</b></td></tr>`),['تاریخ و ساعت','نوع فعالیت','شرح فعالیت','مبلغ','تغییر صندوق','مانده صندوق'])}
+function addCurrency(){let code=document.getElementById('newCurrency').value.trim().toUpperCase(),name=document.getElementById('newCurrencyName').value.trim();if(!code||!name||db.currencies.some(c=>c.code===code))return alert('کد و نام ارز را وارد کنید؛ کد تکراری نباشد.');db.currencies.push({code,name});document.getElementById('newCurrency').value='';document.getElementById('newCurrencyName').value='';save()}
+function renderCurrencies(){document.getElementById('currencySettings').innerHTML=table(db.currencies.map(c=>`<tr><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td>${c.code==='AFN'?'ارز پایه':fmt(currencyStock(c.code))}</td></tr>`),['کد ارز','نام ارز','موجودی'])}
+function renderReport(){let from=document.getElementById('fromDate').value,to=document.getElementById('toDate').value,type=document.getElementById('reportType').value;let all=[];db.journal.forEach(j=>{let d=j.date.slice(0,10);if((!from||d>=from)&&(!to||d<=to)){let ok=type==='all'||(type==='exchange'&&['خرید اسعار','فروش اسعار'].includes(j.type))||(type==='expense'&&j.type==='مصرف دوکان')||(type==='remit'&&j.type.includes('حواله'))||(type==='account'&&j.type.includes('مشتری'));if(ok)all.push(j)}});let plus=all.reduce((s,x)=>s+Math.max(0,x.cashDelta),0),minus=all.reduce((s,x)=>s+Math.max(0,-x.cashDelta),0);document.getElementById('reportSummary').innerHTML=`<div class="balance-list"><div class="balance">تعداد فعالیت<b>${all.length}</b></div><div class="balance">ورودی صندوق<b class="positive">${money(plus)}</b></div><div class="balance">خروجی صندوق<b class="negative">${money(minus)}</b></div></div>`;document.getElementById('reportTable').innerHTML=table(all.map(j=>`<tr><td>${dateFmt(j.date)}</td><td>${esc(j.type)}</td><td>${esc(j.desc)}</td><td>${money(j.amount)}</td><td>${money(j.cashAfter)}</td></tr>`),['تاریخ','فعالیت','شرح','مبلغ','مانده صندوق'])}
+function exportCSV(){let rows=[['تاریخ','فعالیت','شرح','مبلغ','تغییر صندوق','مانده صندوق'],...db.journal.map(j=>[dateFmt(j.date),j.type,j.desc,j.amount,j.cashDelta,j.cashAfter])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='sarafi-journal.csv';a.click();URL.revokeObjectURL(a.href)}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sarafi-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.currencies||!d.journal)throw Error();if(confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟')){db=d;save();alert('بازیابی موفقانه انجام شد.')}}catch(err){alert('فایل پشتیبان معتبر نیست.')}};r.readAsText(f)}
+function resetData(){if(confirm('تمام اطلاعات این سیستم حذف شود؟ این کار برگشت‌پذیر نیست.')){db=fresh();save()}}
+document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));let titles={dashboard:'داشبورد صرافی',exchange:'خرید و فروش اسعار',customers:'مدیریت مشتریان',expenses:'مصارف دوکان',remit:'مدیریت حواله‌جات',reports:'گزارش‌های مالی',journal:'روزنامچه فعالیت‌ها',settings:'تنظیمات سیستم'};document.getElementById('pageTitle').textContent=titles[b.dataset.tab];if(b.dataset.tab==='reports')renderReport()});
+document.getElementById('exAmount').addEventListener('input',updateTotal);document.getElementById('exRate').addEventListener('input',updateTotal);function updateTotal(){document.getElementById('exTotal').textContent='مجموع معامله: '+money((+document.getElementById('exAmount').value||0)*(+document.getElementById('exRate').value||0))}
+document.getElementById('today').textContent=new Date().toLocaleDateString('fa-AF',{dateStyle:'full'});
+refreshAll();
+</script></body></html>
